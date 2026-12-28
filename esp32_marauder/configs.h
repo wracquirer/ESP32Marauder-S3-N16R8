@@ -307,20 +307,23 @@
     #define HAS_TOUCH
     #define HAS_CYD_TOUCH
     #define HAS_BUTTONS
+    // Acquirer ESP32-S3 N16R8 wiring: ST7789 + XPT2046 + onboard microSD.
     #define TFT_MISO 13
     #define TFT_MOSI 11
     #define TFT_SCLK 12
-    #define TFT_CS 10
-    #define TFT_DC 14
-    #define TFT_RST 21
-    #define TFT_BL 4
-    #define TOUCH_CS 9
+    #define TFT_CS 14
+    #define TFT_DC 8
+    #define TFT_RST 6
+    #define TFT_BL 15
+    #define TOUCH_CS 10
+    #define SD_CS 9
+    #define HAS_SD
+    #define USE_SD
+    #define HAS_PSRAM
     #undef HAS_BATTERY
     #undef HAS_IP5306
     #undef HAS_TEMP_SENSOR
     #undef HAS_C5_SD
-    #undef HAS_SD
-    #undef USE_SD
     #undef HAS_NIMBLE_2
     #define HAS_BT
     #undef HAS_BT_REMOTE
@@ -679,6 +682,9 @@
   //// BUTTON DEFINITIONS
   #ifdef HAS_BUTTONS
 
+    // Optional dedicated back button; individual boards may override this.
+    #define BACK_BTN -1
+
     #ifdef MARAUDER_REV_FEATHER
       #define L_BTN -1
       #define C_BTN 1
@@ -926,11 +932,15 @@
     #endif
 
     #ifdef ESP32_S3_N16R8
+      // Physical controls: LEFT=GPIO1, RIGHT=GPIO2, SELECT=GPIO21, BACK=GPIO47.
+      // LEFT/RIGHT are mapped to the firmware's previous/next menu controls.
       #define L_BTN -1
-      #define C_BTN 7
-      #define U_BTN 5
+      #define C_BTN 21
+      #define U_BTN 1
       #define R_BTN -1
-      #define D_BTN 6
+      #define D_BTN 2
+      #undef BACK_BTN
+      #define BACK_BTN 47
 
       #define HAS_U
       #define HAS_D
@@ -941,6 +951,7 @@
       #define U_PULL true
       #define R_PULL true
       #define D_PULL true
+      #define BACK_PULL true
     #endif
 
     #ifdef MARAUDER_MINI_V3
@@ -3072,11 +3083,15 @@
   //// STUPID CYD STUFF
   #if defined(HAS_CYD_TOUCH) || defined(HAS_C5_SD) || defined(HAS_SEPARATE_SD)
     #ifdef ESP32_S3_N16R8
-      #define XPT2046_IRQ  255
+      #define XPT2046_IRQ  5
       #define XPT2046_MOSI 11
       #define XPT2046_MISO 13
       #define XPT2046_CLK  12
-      #define XPT2046_CS   9
+      #define XPT2046_CS   10
+      // The TFT, touch controller and microSD share the same SPI signal pins.
+      #define SD_MISO TFT_MISO
+      #define SD_MOSI TFT_MOSI
+      #define SD_SCK  TFT_SCLK
     #endif
 
     #ifdef MARAUDER_CYD_MICRO
